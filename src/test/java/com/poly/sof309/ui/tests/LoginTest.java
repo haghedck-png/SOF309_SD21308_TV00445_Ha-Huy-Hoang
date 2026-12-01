@@ -1,54 +1,42 @@
 package com.poly.sof309.ui.tests;
 
+import com.poly.sof309.ui.base.BaseTest;
 import com.poly.sof309.ui.pages.LoginPage;
-import org.junit.jupiter.api.*;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+
 import java.time.Duration;
 
-/**
- * =========================================================================
- * [Y4] KỊCH BẢN CHẠY SELENIUM TEST TRÊN TRÌNH DUYỆT THỰC TẾ
- * Hỗ trợ cả chế độ có giao diện (Local) và chế độ Headless (GitHub Actions).
- * =========================================================================
- */
-public class LoginTest {
-    private WebDriver driver;
-    private LoginPage loginPage;
-    private final String BASE_URL = "http://localhost:8080/login"; // URL web của sinh viên
+public class LoginTest extends BaseTest {
 
-    @BeforeEach
-    public void setUp() {
-        ChromeOptions options = new ChromeOptions();
-        // Kiểm tra nếu đang chạy trên CI/CD GitHub Actions thì tự bật Headless
-        if (Boolean.parseBoolean(System.getenv("CI"))) {
-            options.addArguments("--headless=new");
-            options.addArguments("--no-sandbox");
-            options.addArguments("--disable-dev-shm-usage");
-        }
-        
-        driver = new ChromeDriver(options);
-        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(5));
-        driver.manage().window().maximize();
-        loginPage = new LoginPage(driver);
+    @Test(description = "TC_UI_01: Đăng nhập thành công với vai trò Ban Quản Lý")
+    public void testLoginSuccess() {
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.open(BASE_URL + "/dang-nhap");
+
+        // Chọn tab Ban quản lý và bấm tự động điền tài khoản demo hợp lệ
+        loginPage.selectRoleBanQuanLy();
+        loginPage.clickFillDemo();
+        loginPage.clickLogin();
+
+        // Chờ hệ thống chuyển hướng sang trang Dashboard (URL không còn chứa /login)
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        boolean isRedirected = wait.until(ExpectedConditions.not(ExpectedConditions.urlContains("/login")));
+
+        Assert.assertTrue(isRedirected, "Đăng nhập hợp lệ nhưng hệ thống không chuyển trang!");
     }
 
-    @AfterEach
-    public void tearDown() {
-        if (driver != null) {
-            driver.quit();
-        }
-    }
+    @Test(description = "TC_UI_02: Đăng nhập thất bại khi nhập sai mật khẩu")
+    public void testLoginWrongPassword() {
+        LoginPage loginPage = new LoginPage(driver);
+        loginPage.open(BASE_URL + "/dang-nhap");
 
-    @Test
-    @DisplayName("Test giao diện đăng nhập thành công")
-    @Disabled("Bỏ comment @Disabled khi đã khởi động web ở local để chạy thật")
-    public void testLoginSuccessUI() {
-        driver.get(BASE_URL);
-        loginPage.login("admin", "123");
-        Assertions.assertTrue(driver.getCurrentUrl().contains("/home") || driver.getCurrentUrl().contains("/dashboard"),
-                "Sau khi đăng nhập thành công phải chuyển về trang chủ");
+        loginPage.selectRoleCuDan();
+        loginPage.login("cudan.p101", "sai_mat_khau_999");
+
+        String errorMsg = loginPage.getErrorMessage();
+        Assert.assertFalse(errorMsg.isEmpty(), "Không hiển thị banner báo lỗi khi nhập sai mật khẩu!");
     }
 }
-
