@@ -1,0 +1,34 @@
+# Nhật ký AI: Xây dựng khung Selenium Page Object Model (POM) cơ bản (Tuần 3)
+
+## 1. Ngữ cảnh & Mục tiêu
+- Xây dựng bộ kiểm thử tự động giao diện người dùng (UI Automation Testing) cho dự án Web Quản lý chung cư **Polybuilding** (`sof309_assignment_war`) bằng Selenium WebDriver kết hợp TestNG.
+- Tổ chức mã nguồn theo kiến trúc chuẩn **Page Object Model (POM)** trong thư mục `src/test/java/com/poly/sof309/ui/`:
+  - `base/BaseTest.java`: Khởi tạo và đóng `ChromeDriver`, cấu hình `WebDriverWait`.
+  - `pages/LoginPage.java`, `CanHoPage.java`, `TaiKhoanPage.java`: Quản lý tập trung các Locator và hành động trên từng trang.
+  - `tests/LoginTest.java`, `CanHoCrudTest.java`: Viết kịch bản kiểm thử luồng Đăng nhập (theo vai trò Ban quản lý / Cư dân) và kiểm tra thông báo lỗi khi nhập sai mật khẩu, tuyệt đối không dùng `Thread.sleep()`.
+
+## 2. Câu lệnh đã gửi cho AI (Prompt)
+> "Mình đã làm xong Tuần 1 và Tuần 2. Hãy hướng dẫn mình làm Tuần 3: Xây dựng khung Selenium Page Object Model cơ bản cho dự án Web Quản lý chung cư (JSP/Servlet) của mình. Viết code mẫu cho BaseTest, các Page Class (LoginPage, CanHoPage, TaiKhoanPage) và Test Class (LoginTest, CanHoCrudTest) sử dụng WebDriverWait, sau đó hỗ trợ mình điều chỉnh Locator khớp với file `dang-nhap.jsp` và `LoginServlet.java` thực tế."
+
+## 3. Kết quả do AI sinh ra (Raw Output)
+Ở lượt sinh code đầu tiên (khi chưa đọc chi tiết cấu trúc DOM của `dang-nhap.jsp`), AI sinh ra phiên bản khung `BaseTest.java` và `LoginPage.java` mặc định như sau:
+
+```java
+// Trích đoạn Raw Output ban đầu của AI
+public class BaseTest {
+    protected WebDriver driver;
+    protected final String BASE_URL = "http://localhost:8080";
+    // ...
+}
+
+public class LoginPage {
+    private By txtUsername = By.name("tenDangNhap");
+    private By txtPassword = By.name("matKhau");
+    private By btnLogin = By.xpath("//button[@type='submit']");
+    private By lblErrorMessage = By.cssSelector(".alert-danger");
+
+    public void clickLogin() {
+        WebElement btn = wait.until(ExpectedConditions.elementToBeClickable(btnLogin));
+        btn.click();
+    }
+}
