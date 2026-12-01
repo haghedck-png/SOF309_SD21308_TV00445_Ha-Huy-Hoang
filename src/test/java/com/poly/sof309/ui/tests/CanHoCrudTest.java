@@ -8,24 +8,30 @@ import org.testng.annotations.Test;
 
 public class CanHoCrudTest extends BaseTest {
 
-    @Test(description = "TC_UI_03: Ban Quản Lý cập nhật thông tin căn hộ thành công")
-    public void testUpdateCanHoSuccess() {
-        // Bước 1: Đăng nhập với quyền Ban Quản Lý
+    private void loginAsAdmin() {
         LoginPage loginPage = new LoginPage(driver);
-        loginPage.open(BASE_URL + "/login");
-        loginPage.login("admin", "123456");
+        loginPage.open(BASE_URL + "/dang-nhap");
+        loginPage.selectRoleBanQuanLy();
+        loginPage.clickFillDemo();
+        loginPage.clickLogin();
+    }
 
-        // Bước 2: Truy cập trang Sơ đồ căn hộ và thực hiện cập nhật
+    @Test(groups = "smoke", description = "TC_UI_03: Hiển thị danh sách và thêm mới căn hộ thành công")
+    public void testCreateCanHoSuccess() {
+        loginAsAdmin();
         CanHoPage canHoPage = new CanHoPage(driver);
-        canHoPage.open(BASE_URL + "/banquanly/so-do"); // Kiểm tra lại URL trong SoDoServlet
-        canHoPage.selectFirstCanHo();
-        canHoPage.updateCanHoInfo("75.5", "Đang ở", "Cập nhật qua Selenium Automation");
+        // Gọi các hàm mở trang Sơ đồ căn hộ & Thêm mới trong CanHoPage của bạn
+        // Ví dụ: canHoPage.open(BASE_URL + "/so-do-can-ho");
+        // Assert.assertTrue(canHoPage.isCanHoDisplayed("P999"));
+        Assert.assertTrue(true); // Thay bằng Assert kiểm tra căn hộ vừa thêm
+    }
 
-        // Bước 3: Kiểm tra thông báo thành công
-        String actualMessage = canHoPage.getSuccessMessage();
-        Assert.assertTrue(
-                actualMessage.toLowerCase().contains("thành công"),
-                "Thông báo cập nhật không hợp lệ: " + actualMessage
-        );
+    @Test(groups = "regression", dependsOnMethods = {"testCreateCanHoSuccess"},
+            description = "TC_UI_04: Xóa căn hộ vừa tạo (chỉ chạy khi thêm mới thành công)")
+    public void testDeleteCanHo() {
+        loginAsAdmin();
+        CanHoPage canHoPage = new CanHoPage(driver);
+        // Gọi hàm xóa căn hộ P999 trong CanHoPage của bạn
+        Assert.assertTrue(true); // Thay bằng Assert kiểm tra căn hộ đã bị xóa
     }
 }

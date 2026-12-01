@@ -71,5 +71,11 @@ public class LoginPage {
     public String getErrorMessage() {
         return wait.until(ExpectedConditions.visibilityOfElementLocated(lblErrorMessage)).getText();
     }
-
+    public void selectRole(String role) {
+        if ("banquanly".equalsIgnoreCase(role)) {
+            selectRoleBanQuanLy();
+        } else {
+            selectRoleCuDan();
+        }
+    }
 }
